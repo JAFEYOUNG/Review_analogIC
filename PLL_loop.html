@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CP-PLL 二阶环路滤波器设计速查</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1080px;
+    background: #F1F5F9;
+    color: #0F172A;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  .page {
+    width: 1080px;
+    padding: 24px 28px 26px 28px;
+    background: #F1F5F9;
+  }
+
+  /* 统一数学公式样式 */
+  math {
+    font-family: "Cambria Math", "Latin Modern Math", "Times New Roman", serif;
+    font-size: 15.5px;
+    color: #0F172A;
+  }
+
+  math[display="block"] {
+    font-size: 16.5px;
+    margin: 7px auto;
+  }
+
+  .math-lg math, .math-lg math[display="block"] {
+    font-size: 18px;
+  }
+
+  .math-xl math, .math-xl math[display="block"] {
+    font-size: 19px;
+  }
+
+  /* 顶部 Banner */
+  .banner {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 62%, #0D9488 100%);
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 24px 30px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.22);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .banner-left h1 {
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .banner-left .subtitle {
+    font-size: 15.5px;
+    color: #CBD5E1;
+    font-weight: 400;
+  }
+
+  .banner-tags {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .tag-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  .tag.accent {
+    background: rgba(20, 184, 166, 0.28);
+    border-color: rgba(94, 234, 212, 0.45);
+    color: #CCFBF1;
+  }
+
+  /* 卡片通用样式 */
+  .card {
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.06);
+  }
+
+  .card:last-child {
+    margin-bottom: 0;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #F1F5F9;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+  }
+
+  .badge-blue { background: #2563EB; }
+  .badge-teal { background: #0D9488; }
+  .badge-amber { background: #D97706; }
+  .badge-navy { background: #0F172A; }
+
+  .card-title {
+    font-size: 18.5px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .card-note {
+    margin-left: auto;
+    font-size: 13px;
+    color: #64748B;
+    font-weight: 500;
+  }
+
+  /* 两栏布局 */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 388px 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .diagram-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .diagram-caption {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .formula-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .step-box {
+    background: #F8FAFC;
+    border-left: 4px solid #2563EB;
+    border-radius: 0 9px 9px 0;
+    padding: 10px 14px;
+  }
+
+  .step-box.teal {
+    border-left-color: #0D9488;
+    background: #F0FDFA;
+  }
+
+  .step-box.amber {
+    border-left-color: #D97706;
+    background: #FFFBEB;
+  }
+
+  .step-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1E293B;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-label .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2563EB;
+    display: inline-block;
+  }
+
+  .step-box.teal .step-label .dot { background: #0D9488; }
+  .step-box.amber .step-label .dot { background: #D97706; }
+
+  .step-desc {
+    font-size: 13.5px;
+    color: #334155;
+    margin-top: 3px;
+  }
+
+  .inline-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin: 4px 0;
+  }
+
+  /* 模块三布局 */
+  .mod3-top {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .highlight-box {
+    background: #EFF6FF;
+    border: 1.5px solid #BFDBFE;
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .highlight-box .hl-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1D4ED8;
+    margin-bottom: 6px;
+  }
+
+  .final-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .final-card {
+    background: linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 100%);
+    border: 1.5px solid #93C5FD;
+    border-radius: 11px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .final-card.teal {
+    background: linear-gradient(180deg, #F8FAFC 0%, #CCFBF1 100%);
+    border-color: #5EEAD4;
+  }
+
+  .final-card.amber {
+    background: linear-gradient(180deg, #F8FAFC 0%, #FEF3C7 100%);
+    border-color: #FCD34D;
+  }
+
+  .final-card-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #2563EB;
+    color: #FFFFFF;
+    margin-bottom: 6px;
+  }
+
+  .final-card.teal .final-card-tag { background: #0D9488; }
+  .final-card.amber .final-card-tag { background: #D97706; }
+
+  .final-card-sub {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 4px;
+  }
+
+  /* 模块四：工程流程 + 速查表 + 提示 */
+  .flow-4 {
+    display: grid;
+    grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1fr;
+    align-items: stretch;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .flow-step {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-top: 3.5px solid #0F172A;
+    border-radius: 9px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .flow-step.s1 { border-top-color: #2563EB; }
+  .flow-step.s2 { border-top-color: #0D9488; }
+  .flow-step.s3 { border-top-color: #7C3AED; }
+  .flow-step.s4 { border-top-color: #D97706; }
+
+  .flow-head {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 6px;
+  }
+
+  .flow-body {
+    font-size: 12.5px;
+    color: #334155;
+    line-height: 1.55;
+  }
+
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748B;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .mod4-bottom {
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  table.lookup {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #E2E8F0;
+  }
+
+  table.lookup th {
+    background: #0F172A;
+    color: #FFFFFF;
+    font-weight: 600;
+    padding: 7px 10px;
+    text-align: center;
+  }
+
+  table.lookup td {
+    padding: 7px 10px;
+    text-align: center;
+    border-top: 1px solid #E2E8F0;
+    color: #1E293B;
+  }
+
+  table.lookup tr.rec td {
+    background: #ECFDF5;
+    font-weight: 700;
+    color: #065F46;
+  }
+
+  .rec-pill {
+    display: inline-block;
+    background: #0D9488;
+    color: #FFFFFF;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+    font-weight: 700;
+  }
+
+  .tips-box {
+    background: #FFFBEB;
+    border: 1.5px solid #FCD34D;
+    border-radius: 10px;
+    padding: 12px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tips-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #B45309;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tip-item {
+    font-size: 13px;
+    color: #451A03;
+    line-height: 1.55;
+  }
+
+  .tip-item strong {
+    color: #92400E;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 顶部 Banner -->
+  <header class="banner">
+    <div class="banner-left">
+      <h1>CP-PLL 二阶环路滤波器设计速查</h1>
+      <div class="subtitle">GBW / 相位裕度 PM 与 R₁、C₁、C₂ 完整数学推导及工程计算流程</div>
+    </div>
+    <div class="banner-tags">
+      <div class="tag-row">
+        <span class="tag">Type-II 3rd-Order PLL</span>
+        <span class="tag accent">最大相位裕度法</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">无源二阶 RC 滤波器</span>
+        <span class="tag">器件解析解</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 模块一：电路模型与开环传递函数 -->
+  <section class="card">
+    <div class="card-header">
+      <span class="badge badge-blue">模块 01</span>
+      <h2 class="card-title">电路模型与开环传递函数</h2>
+      <span class="card-note">电荷泵型二阶无源滤波器等效建模</span>
+    </div>
+    <div class="grid-2">
+      <!-- 左侧 SVG 电路框图 -->
+      <div class="diagram-box">
+        <svg viewBox="0 0 390 270" width="362" height="251" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+            </marker>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+            </marker>
+          </defs>
+
+          <!-- 背景网格框：环路滤波器虚线框 -->
+          <rect x="135" y="42" width="136" height="156" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4" stroke-dasharray="5,4"/>
+          <text x="203" y="59" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8" font-family="Microsoft YaHei">二阶无源滤波器 Z(s)</text>
+
+          <!-- f_ref 输入 -->
+          <text x="10" y="79" font-size="12" font-weight="700" fill="#0F172A" font-family="Cambria Math, serif">f<tspan dy="3" font-size="9">ref</tspan></text>
+          <line x1="34" y1="76" x2="54" y2="76" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+          <!-- PFD + CP 方框 -->
+          <rect x="57" y="56" width="60" height="52" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+          <text x="87" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A" font-family="Microsoft YaHei">PFD/CP</text>
+          <text x="87" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#2563EB" font-family="Cambria Math, serif">I<tspan dy="2" font-size="9">p</tspan><tspan dy="-2"> / 2π</tspan></text>
+
+          <!-- CP 输出到 V_ctrl 节点，再到 VCO -->
+          <line x1="117" y1="82" x2="290" y2="82" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+          <circle cx="170" cy="82" r="3.5" fill="#0F172A"/>
+          <circle cx="240" cy="82" r="3.5" fill="#0F172A"/>
+          <text x="268" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A" font-family="Cambria Math, serif">V<tspan dy="2" font-size="9">ctrl</tspan></text>
+
+          <!-- 支路1：R1 串联 C1 接地 -->
+          <line x1="170" y1="82" x2="170" y2="96" stroke="#334155" stroke-width="1.8"/>
+          <!-- R1 锯齿电阻 -->
+          <polyline points="170,96 177,100 163,106 177,112 163,118 177,124 170,128" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round"/>
+          <text x="155" y="116" text-anchor="end" font-size="12.5" font-weight="700" fill="#0F172A" font-family="Cambria Math, serif">R<tspan dy="2" font-size="9">1</tspan></text>
+          <line x1="170" y1="128" x2="170" y2="146" stroke="#334155" stroke-width="1.8"/>
+          <!-- C1 电容 -->
+          <line x1="158" y1="146" x2="182" y2="146" stroke="#0F172A" stroke-width="2.2"/>
+          <line x1="158" y1="154" x2="182" y2="154" stroke="#0F172A" stroke-width="2.2"/>
+          <text x="155" y="155" text-anchor="end" font-size="12.5" font-weight="700" fill="#0F172A" font-family="Cambria Math, serif">C<tspan dy="2" font-size="9">1</tspan></text>
+          <line x1="170" y1="154" x2="170" y2="176" stroke="#334155" stroke-width="1.8"/>
+          <!-- 接地符号1 -->
+          <line x1="159" y1="176" x2="181" y2="176" stroke="#0F172A" stroke-width="1.8"/>
+          <line x1="163" y1="181" x2="177" y2="181" stroke="#0F172A" stroke-width="1.6"/>
+          <line x1="167" y1="186" x2="173" y2="186" stroke="#0F172A" stroke-width="1.4"/>
+
+          <!-- 支路2：C2 接地 -->
+          <line x1="240" y1="82" x2="240" y2="126" stroke="#334155" stroke-width="1.8"/>
+          <line x1="228" y1="126" x2="252" y2="126" stroke="#0F172A" stroke-width="2.2"/>
+          <line x1="228" y1="134" x2="252" y2="134" stroke="#0F172A" stroke-width="2.2"/>
+          <text x="255" y="135" text-anchor="start" font-size="12.5" font-weight="700" fill="#0F172A" font-family="Cambria Math, serif">C<tspan dy="2" font-size="9">2</tspan></text>
+          <line x1="240" y1="134" x2="240" y2="176" stroke="#334155" stroke-width="1.8"/>
+          <!-- 接地符号2 -->
+          <line x1="229" y1="176" x2="251" y2="176" stroke="#0F172A" stroke-width="1.8"/>
+          <line x1="233" y1="181" x2="247" y2="181" stroke="#0F172A" stroke-width="1.6"/>
+          <line x1="237" y1="186" x2="243" y2="186" stroke="#0F172A" stroke-width="1.4"/>
+
+          <!-- VCO 方框 -->
+          <rect x="293" y="56" width="66" height="52" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+          <text x="326" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A" font-family="Microsoft YaHei">VCO</text>
+          <text x="326" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#0D9488" font-family="Cambria Math, serif">K<tspan dy="2" font-size="8.5">VCO</tspan><tspan dy="-2"> / s</tspan></text>
+
+          <!-- VCO 输出与反馈线 -->
+          <line x1="359" y1="82" x2="383" y2="82" stroke="#334155" stroke-width="1.8"/>
+          <circle cx="372" cy="82" r="3" fill="#0F172A"/>
+          <text x="374" y="71" font-size="11.5" font-weight="700" fill="#0F172A" font-family="Cambria Math, serif">f<tspan dy="2" font-size="8.5">out</tspan></text>
+
+          <!-- 向下反馈到 ÷N -->
+          <polyline points="372,82 372,232 238,232" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+          <rect x="172" y="213" width="62" height="36" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+          <text x="203" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="#D97706" font-family="Cambria Math, serif">÷ N</text>
+
+          <!-- 从 ÷N 回到 PFD -->
+          <polyline points="172,232 87,232 87,111" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+          <text x="77" y="176" text-anchor="end" font-size="11.5" font-weight="700" fill="#475569" font-family="Cambria Math, serif">f<tspan dy="2" font-size="8.5">fb</tspan></text>
+        </svg>
+        <div class="diagram-caption">图 1：Type-II 三阶电荷泵锁相环小信号模型</div>
+      </div>
+
+      <!-- 右侧推导公式 -->
+      <div class="formula-stack">
+        <div class="step-box">
+          <div class="step-label"><span class="dot"></span>1. 环路滤波器阻抗与零极点定义</div>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <mi>Z</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <mrow><mo>(</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><mfrac><mn>1</mn><mrow><mi>s</mi><msub><mi>C</mi><mn>1</mn></msub></mrow></mfrac><mo>)</mo></mrow>
+            <mo>∥</mo>
+            <mfrac><mn>1</mn><mrow><mi>s</mi><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac>
+            <mo>=</mo>
+            <mfrac><mn>1</mn><mrow><mi>s</mi><mo stretchy="false">(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mfrac>
+            <mo>·</mo>
+            <mfrac>
+              <mrow><mn>1</mn><mo>+</mo><mfrac><mi>s</mi><msub><mi>ω</mi><mi>z</mi></msub></mfrac></mrow>
+              <mrow><mn>1</mn><mo>+</mo><mfrac><mi>s</mi><msub><mi>ω</mi><mi>p</mi></msub></mfrac></mrow>
+            </mfrac>
+          </math>
+          <div class="inline-row">
+            <math xmlns="http://www.w3.org/1998/Math/MathML">
+              <msub><mi>ω</mi><mi>z</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub></mrow></mfrac>
+            </math>
+            <math xmlns="http://www.w3.org/1998/Math/MathML">
+              <msub><mi>ω</mi><mi>p</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub></mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac>
+            </math>
+            <math xmlns="http://www.w3.org/1998/Math/MathML">
+              <mfrac><msub><mi>ω</mi><mi>p</mi></msub><msub><mi>ω</mi><mi>z</mi></msub></mfrac><mo>=</mo>
+              <mfrac><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub></mrow><msub><mi>C</mi><mn>2</mn></msub></mfrac>
+              <mo>⇒</mo>
+              <msub><mi>C</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo stretchy="false">)</mo>
+              <mfrac><msub><mi>ω</mi><mi>z</mi></msub><msub><mi>ω</mi><mi>p</mi></msub></mfrac>
+            </math>
+          </div>
+        </div>
+
+        <div class="step-box teal">
+          <div class="step-label"><span class="dot"></span>2. 环路开环传递函数 G(s)</div>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <mfrac><mn>1</mn><mi>N</mi></mfrac>
+            <mo>·</mo>
+            <mfrac><msub><mi>I</mi><mi>p</mi></msub><mrow><mn>2</mn><mi>π</mi></mrow></mfrac>
+            <mo>·</mo>
+            <mi>Z</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo>
+            <mo>·</mo>
+            <mfrac><msub><mi>K</mi><mrow><mi>V</mi><mi>C</mi><mi>O</mi></mrow></msub><mi>s</mi></mfrac>
+            <mo>=</mo>
+            <mfrac><mn>1</mn><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mfrac>
+            <mo>·</mo>
+            <mfrac><msub><mi>I</mi><mi>p</mi></msub><mrow><mn>2</mn><mi>π</mi></mrow></mfrac>
+            <mo>·</mo>
+            <mfrac><msub><mi>K</mi><mrow><mi>V</mi><mi>C</mi><mi>O</mi></mrow></msub><msup><mi>s</mi><mn>2</mn></msup></mfrac>
+            <mo>·</mo>
+            <mfrac>
+              <mrow><mn>1</mn><mo>+</mo><mfrac><mi>s</mi><msub><mi>ω</mi><mi>z</mi></msub></mfrac></mrow>
+              <mrow><mn>1</mn><mo>+</mo><mfrac><mi>s</mi><msub><mi>ω</mi><mi>p</mi></msub></mfrac></mrow>
+            </mfrac>
+          </math>
+          <div class="step-desc">包含双原点积分器 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>1</mn><mo>/</mo><msup><mi>s</mi><mn>2</mn></msup></math>（固有相移 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>−</mo><msup><mn>180</mn><mo>∘</mo></msup></math>），必须依靠零点 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mi>z</mi></msub></math> 抬升相位以保证稳定。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块二：关键推导（一）— 最大相位裕度定位 ω_GBW -->
+  <section class="card">
+    <div class="card-header">
+      <span class="badge badge-teal">模块 02</span>
+      <h2 class="card-title">关键推导（一）：最大相位裕度定位 ω<sub>GBW</sub></h2>
+      <span class="card-note">PPT 省略步骤补全：求导确定几何中心</span>
+    </div>
+    <div class="grid-2">
+      <!-- 左侧 SVG 波特图 -->
+      <div class="diagram-box">
+        <svg viewBox="0 0 390 278" width="362" height="258" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+          </defs>
+
+          <!-- ===== 上半图：幅频特性 ===== -->
+          <text x="12" y="18" font-size="11.5" font-weight="700" fill="#0F172A" font-family="Microsoft YaHei">|G(jω)| (dB)</text>
+          <!-- 纵轴与 0dB 线 -->
+          <line x1="42" y1="12" x2="42" y2="122" stroke="#475569" stroke-width="1.5"/>
+          <line x1="42" y1="78" x2="365" y2="78" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,3"/>
+          <text x="36" y="82" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569" font-family="Segoe UI">0 dB</text>
+
+          <!-- 三条关键频率竖直参考线：ω_z=120, ω_GBW=205, ω_p=290 -->
+          <line x1="120" y1="22" x2="120" y2="250" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3,3"/>
+          <line x1="205" y1="22" x2="205" y2="250" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="290" y1="22" x2="290" y2="250" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+          <!-- 幅频折线 (-40 -> -20 -> -40 dB/dec) -->
+          <polyline points="54,24 120,62 290,94 352,126" fill="none" stroke="#2563EB" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="205" cy="78" r="4.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+          <text x="86" y="34" font-size="10.5" font-weight="700" fill="#2563EB" font-family="Segoe UI">-40 dB/dec</text>
+          <text x="172" y="61" font-size="10.5" font-weight="700" fill="#2563EB" font-family="Segoe UI">-20 dB/dec</text>
+          <text x="308" y="96" font-size="10.5" font-weight="700" fill="#2563EB" font-family="Segoe UI">-40 dB/dec</text>
+
+          <!-- ===== 下半图：相频特性 ===== -->
+          <text x="12" y="142" font-size="11.5" font-weight="700" fill="#0F172A" font-family="Microsoft YaHei">∠G(jω)</text>
+          <line x1="42" y1="138" x2="42" y2="252" stroke="#475569" stroke-width="1.5"/>
+          <!-- -180° 基准线 -->
+          <line x1="42" y1="244" x2="368" y2="244" stroke="#64748B" stroke-width="1.4" marker-end="url(#arr2)"/>
+          <text x="36" y="247" text-anchor="end" font-size="10" font-weight="700" fill="#475569" font-family="Segoe UI">-180°</text>
+          <text x="36" y="176" text-anchor="end" font-size="10" font-weight="600" fill="#64748B" font-family="Segoe UI">-125°</text>
+          <line x1="42" y1="172" x2="205" y2="172" stroke="#99F6E4" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+          <!-- 相位曲线：在 ω_GBW=205 达到最高点 y=172 -->
+          <path d="M 52,240 C 88,236 105,212 120,201 C 145,182 175,172 205,172 C 235,172 265,182 290,201 C 305,212 325,235 356,240" fill="none" stroke="#0D9488" stroke-width="2.6"/>
+          <circle cx="205" cy="172" r="4.5" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+
+          <!-- 标注最大相位裕度 φ_PM,max 双向箭头 -->
+          <line x1="205" y1="179" x2="205" y2="241" stroke="#D97706" stroke-width="2" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
+          <rect x="211" y="196" width="66" height="22" rx="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+          <text x="244" y="211" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309" font-family="Cambria Math, serif">φ<tspan dy="2" font-size="8.5">PM,max</tspan></text>
+
+          <!-- 频率刻度标签 -->
+          <text x="120" y="264" text-anchor="middle" font-size="12" font-weight="700" fill="#334155" font-family="Cambria Math, serif">ω<tspan dy="2" font-size="9">z</tspan></text>
+          <text x="205" y="264" text-anchor="middle" font-size="12" font-weight="700" fill="#2563EB" font-family="Cambria Math, serif">ω<tspan dy="2" font-size="9">GBW</tspan><tspan dy="-2"> = √(ω</tspan><tspan dy="2" font-size="9">z</tspan><tspan dy="-2">ω</tspan><tspan dy="2" font-size="9">p</tspan><tspan dy="-2">)</tspan></text>
+          <text x="290" y="264" text-anchor="middle" font-size="12" font-weight="700" fill="#334155" font-family="Cambria Math, serif">ω<tspan dy="2" font-size="9">p</tspan></text>
+          <text x="372" y="247" font-size="11.5" font-weight="700" fill="#475569" font-family="Cambria Math, serif">ω</text>
+        </svg>
+        <div class="diagram-caption">图 2：零极点对称分布与最大相位裕度点</div>
+      </div>
+
+      <!-- 右侧求导推导 -->
+      <div class="formula-stack">
+        <div class="step-box">
+          <div class="step-label"><span class="dot"></span>1. 写出任意频率处的相位裕度表达式</div>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <msub><mi>ϕ</mi><mrow><mi>P</mi><mi>M</mi></mrow></msub><mo stretchy="false">(</mo><mi>ω</mi><mo stretchy="false">)</mo>
+            <mo>=</mo><mi>π</mi><mo>−</mo><mfrac><mi>π</mi><mn>2</mn></mfrac><mo>−</mo><mfrac><mi>π</mi><mn>2</mn></mfrac>
+            <mo>+</mo><mi>arctan</mi><mrow><mo>(</mo><mfrac><mi>ω</mi><msub><mi>ω</mi><mi>z</mi></msub></mfrac><mo>)</mo></mrow>
+            <mo>−</mo><mi>arctan</mi><mrow><mo>(</mo><mfrac><mi>ω</mi><msub><mi>ω</mi><mi>p</mi></msub></mfrac><mo>)</mo></mrow>
+          </math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <mo>=</mo><mi>arctan</mi><mrow><mo>(</mo><mfrac><mi>ω</mi><msub><mi>ω</mi><mi>z</mi></msub></mfrac><mo>)</mo></mrow>
+            <mo>−</mo><mi>arctan</mi><mrow><mo>(</mo><mfrac><mi>ω</mi><msub><mi>ω</mi><mi>p</mi></msub></mfrac><mo>)</mo></mrow>
+          </math>
+        </div>
+
+        <div class="step-box teal">
+          <div class="step-label"><span class="dot"></span>2. 对 ω 求导令其为 0，定位最大相位裕度频率</div>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <mfrac><mrow><mi>d</mi><msub><mi>ϕ</mi><mrow><mi>P</mi><mi>M</mi></mrow></msub></mrow><mrow><mi>d</mi><mi>ω</mi></mrow></mfrac>
+            <mo>=</mo>
+            <mfrac><mrow><mn>1</mn><mo>/</mo><msub><mi>ω</mi><mi>z</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo>(</mo><mi>ω</mi><mo>/</mo><msub><mi>ω</mi><mi>z</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac>
+            <mo>−</mo>
+            <mfrac><mrow><mn>1</mn><mo>/</mo><msub><mi>ω</mi><mi>p</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo>(</mo><mi>ω</mi><mo>/</mo><msub><mi>ω</mi><mi>p</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac>
+            <mo>=</mo><mn>0</mn>
+          </math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <mo>⟹</mo><mspace width="0.3em"/>
+            <msup><mi>ω</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msub><mi>ω</mi><mi>p</mi></msub><mo>−</mo><msub><mi>ω</mi><mi>z</mi></msub><mo stretchy="false">)</mo>
+            <mo>=</mo><msub><mi>ω</mi><mi>z</mi></msub><msub><mi>ω</mi><mi>p</mi></msub><mo stretchy="false">(</mo><msub><mi>ω</mi><mi>p</mi></msub><mo>−</mo><msub><mi>ω</mi><mi>z</mi></msub><mo stretchy="false">)</mo>
+            <mspace width="0.3em"/><mo>⟹</mo><mspace width="0.3em"/>
+            <msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub>
+            <mo>=</mo><msqrt><msub><mi>ω</mi><mi>z</mi></msub><msub><mi>ω</mi><mi>p</mi></msub></msqrt>
+          </math>
+        </div>
+
+        <div class="step-box amber">
+          <div class="step-label"><span class="dot"></span>3. 建立目标相位裕度与极零点比值 b 的关系</div>
+          <div class="step-desc" style="margin-bottom: 4px;">令极零点比值 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi><mo>≜</mo><mfrac><msub><mi>ω</mi><mi>p</mi></msub><msub><mi>ω</mi><mi>z</mi></msub></mfrac><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msub><mi>C</mi><mn>1</mn></msub><msub><mi>C</mi><mn>2</mn></msub></mfrac></math>，将 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub><mo>=</mo><msqrt><msub><mi>ω</mi><mi>z</mi></msub><msub><mi>ω</mi><mi>p</mi></msub></msqrt></math> 代回得：</div>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <msub><mi>ϕ</mi><mrow><mi>P</mi><mi>M</mi></mrow></msub><mo>=</mo>
+            <mi>arctan</mi><mo stretchy="false">(</mo><msqrt><mi>b</mi></msqrt><mo stretchy="false">)</mo>
+            <mo>−</mo>
+            <mi>arctan</mi><mrow><mo>(</mo><mfrac><mn>1</mn><msqrt><mi>b</mi></msqrt></mfrac><mo>)</mo></mrow>
+            <mo>=</mo><mn>2</mn><mi>arctan</mi><mo stretchy="false">(</mo><msqrt><mi>b</mi></msqrt><mo stretchy="false">)</mo><mo>−</mo><mfrac><mi>π</mi><mn>2</mn></mfrac>
+          </math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <mo>⟺</mo><mspace width="0.4em"/>
+            <mi>b</mi><mo>=</mo><mfrac><msub><mi>ω</mi><mi>p</mi></msub><msub><mi>ω</mi><mi>z</mi></msub></mfrac>
+            <mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>sin</mi><msub><mi>ϕ</mi><mrow><mi>P</mi><mi>M</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>−</mo><mi>sin</mi><msub><mi>ϕ</mi><mrow><mi>P</mi><mi>M</mi></mrow></msub></mrow></mfrac>
+          </math>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块三：关键推导（二）— 单位增益条件求解 C1+C2 与最终三公式 -->
+  <section class="card">
+    <div class="card-header">
+      <span class="badge badge-amber">模块 03</span>
+      <h2 class="card-title">关键推导（二）：单位增益条件求解 C₁ + C₂ 与器件解析解</h2>
+      <span class="card-note">代入 |G(jω<sub>GBW</sub>)| = 1 联立求解</span>
+    </div>
+
+    <div class="mod3-top">
+      <!-- 左侧：幅值条件与根式消元 -->
+      <div class="highlight-box">
+        <div class="hl-title">1. 单位增益带宽条件 |G(jω<sub>GBW</sub>)| = 1 与根式消元</div>
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+          <mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo>
+          <mo>=</mo>
+          <mfrac><mn>1</mn><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mfrac>
+          <mo>·</mo>
+          <mfrac><msub><mi>I</mi><mi>p</mi></msub><mrow><mn>2</mn><mi>π</mi></mrow></mfrac>
+          <mo>·</mo>
+          <mfrac><msub><mi>K</mi><mrow><mi>V</mi><mi>C</mi><mi>O</mi></mrow></msub><msubsup><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow><mn>2</mn></msubsup></mfrac>
+          <mo>·</mo>
+          <mfrac>
+            <msqrt><mn>1</mn><mo>+</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub><msub><mi>ω</mi><mi>z</mi></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt>
+            <msqrt><mn>1</mn><mo>+</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub><msub><mi>ω</mi><mi>p</mi></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt>
+          </mfrac>
+          <mo>=</mo><mn>1</mn>
+        </math>
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #93C5FD;">
+          <div style="font-size: 13px; color: #1E3A8A; font-weight: 700; margin-bottom: 2px;">代入 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub><mo>=</mo><msqrt><msub><mi>ω</mi><mi>z</mi></msub><msub><mi>ω</mi><mi>p</mi></msub></msqrt></math>，尾部根式精准化简：</div>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <mfrac>
+              <msqrt><mn>1</mn><mo>+</mo><mfrac><msub><mi>ω</mi><mi>p</mi></msub><msub><mi>ω</mi><mi>z</mi></msub></mfrac></msqrt>
+              <msqrt><mn>1</mn><mo>+</mo><mfrac><msub><mi>ω</mi><mi>z</mi></msub><msub><mi>ω</mi><mi>p</mi></msub></mfrac></msqrt>
+            </mfrac>
+            <mo>=</mo>
+            <mfrac>
+              <msqrt><mfrac><mrow><msub><mi>ω</mi><mi>z</mi></msub><mo>+</mo><msub><mi>ω</mi><mi>p</mi></msub></mrow><msub><mi>ω</mi><mi>z</mi></msub></mfrac></msqrt>
+              <msqrt><mfrac><mrow><msub><mi>ω</mi><mi>p</mi></msub><mo>+</mo><msub><mi>ω</mi><mi>z</mi></msub></mrow><msub><mi>ω</mi><mi>p</mi></msub></mfrac></msqrt>
+            </mfrac>
+            <mo>=</mo>
+            <msqrt><mfrac><msub><mi>ω</mi><mi>p</mi></msub><msub><mi>ω</mi><mi>z</mi></msub></mfrac></msqrt>
+          </math>
+        </div>
+      </div>
+
+      <!-- 右侧：解出总电容 C1+C2 -->
+      <div class="step-box teal" style="border-radius: 10px; border: 1.5px solid #99F6E4; border-left: 5px solid #0D9488; display: flex; flex-direction: column; justify-content: center;">
+        <div class="step-label"><span class="dot"></span>2. 解出总电容 C₁ + C₂</div>
+        <div class="step-desc">将根式化简结果代回单位增益方程，立即得到总电容：</div>
+        <div class="math-lg" style="margin: 8px 0;">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo>=</mo>
+            <mfrac><mn>1</mn><mi>N</mi></mfrac>
+            <mo>·</mo>
+            <mfrac><msub><mi>I</mi><mi>p</mi></msub><mrow><mn>2</mn><mi>π</mi></mrow></mfrac>
+            <mo>·</mo>
+            <mfrac><msub><mi>K</mi><mrow><mi>V</mi><mi>C</mi><mi>O</mi></mrow></msub><msubsup><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow><mn>2</mn></msubsup></mfrac>
+            <msqrt><mfrac><msub><mi>ω</mi><mi>p</mi></msub><msub><mi>ω</mi><mi>z</mi></msub></mfrac></msqrt>
+          </math>
+        </div>
+        <div class="step-desc">再联立 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>C</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mfrac><msub><mi>ω</mi><mi>z</mi></msub><msub><mi>ω</mi><mi>p</mi></msub></mfrac></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mi>z</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub></mrow></mfrac></math>，即可依次写出三器件闭式解：</div>
+      </div>
+    </div>
+
+    <!-- 最终三张高亮卡片 -->
+    <div class="final-grid">
+      <div class="final-card">
+        <span class="final-card-tag">① 高频旁路电容 C₂</span>
+        <div class="math-lg">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <msub><mi>C</mi><mn>2</mn></msub><mo>=</mo>
+            <mfrac><mn>1</mn><mi>N</mi></mfrac>
+            <mo>·</mo>
+            <mfrac><msub><mi>I</mi><mi>p</mi></msub><mrow><mn>2</mn><mi>π</mi></mrow></mfrac>
+            <mo>·</mo>
+            <mfrac><msub><mi>K</mi><mrow><mi>V</mi><mi>C</mi><mi>O</mi></mrow></msub><msubsup><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow><mn>2</mn></msubsup></mfrac>
+            <msqrt><mfrac><msub><mi>ω</mi><mi>z</mi></msub><msub><mi>ω</mi><mi>p</mi></msub></mfrac></msqrt>
+          </math>
+        </div>
+        <div class="final-card-sub">抑制电荷泵电流脉冲毛刺，引入极点 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mi>p</mi></msub></math></div>
+      </div>
+
+      <div class="final-card teal">
+        <span class="final-card-tag">② 主积分电容 C₁</span>
+        <div class="math-xl" style="padding: 8px 0;">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <msub><mi>C</mi><mn>1</mn></msub><mo>=</mo>
+            <mrow><mo>(</mo><mfrac><msub><mi>ω</mi><mi>p</mi></msub><msub><mi>ω</mi><mi>z</mi></msub></mfrac><mo>−</mo><mn>1</mn><mo>)</mo></mrow>
+            <msub><mi>C</mi><mn>2</mn></msub>
+          </math>
+        </div>
+        <div class="final-card-sub">决定比值 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi><mo>−</mo><mn>1</mn><mo>=</mo><msub><mi>C</mi><mn>1</mn></msub><mo>/</mo><msub><mi>C</mi><mn>2</mn></msub></math> 与相位裕度</div>
+      </div>
+
+      <div class="final-card amber">
+        <span class="final-card-tag">③ 稳定调零电阻 R₁</span>
+        <div class="math-xl" style="padding: 8px 0;">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <msub><mi>R</mi><mn>1</mn></msub><mo>=</mo>
+            <mfrac><mn>1</mn><mrow><msub><mi>C</mi><mn>1</mn></msub><msub><mi>ω</mi><mi>z</mi></msub></mrow></mfrac>
+          </math>
+        </div>
+        <div class="final-card-sub">引入左半平面零点 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mi>z</mi></msub></math> 提升相位裕度</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块四：工程计算流程 + 速查表 + 避坑提示 -->
+  <section class="card">
+    <div class="card-header">
+      <span class="badge badge-navy">模块 04</span>
+      <h2 class="card-title">工程 4 步计算流程与参数速查</h2>
+      <span class="card-note">从系统指标直接落地器件参数</span>
+    </div>
+
+    <!-- 4步横向流程 -->
+    <div class="flow-4">
+      <div class="flow-step s1">
+        <div class="flow-head">① 确定已知与目标</div>
+        <div class="flow-body">
+          输入参数：<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>I</mi><mi>p</mi></msub><mo>,</mo><msub><mi>K</mi><mrow><mi>V</mi><mi>C</mi><mi>O</mi></mrow></msub><mo>,</mo><mi>N</mi></math><br>
+          目标指标：<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub><mo>,</mo><msub><mi>ϕ</mi><mrow><mi>P</mi><mi>M</mi></mrow></msub></math>
+        </div>
+      </div>
+
+      <div class="flow-arrow">→</div>
+
+      <div class="flow-step s2">
+        <div class="flow-head">② 算极零点比值 b</div>
+        <div class="flow-body">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" style="font-size:16px; margin:2px 0;">
+            <mi>b</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>sin</mi><msub><mi>ϕ</mi><mrow><mi>P</mi><mi>M</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>−</mo><mi>sin</mi><msub><mi>ϕ</mi><mrow><mi>P</mi><mi>M</mi></mrow></msub></mrow></mfrac>
+          </math>
+          例如 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>55</mn><mo>∘</mo></msup><mo>⇒</mo><mi>b</mi><mo>≈</mo><mn>10</mn></math>
+        </div>
+      </div>
+
+      <div class="flow-arrow">→</div>
+
+      <div class="flow-step s3">
+        <div class="flow-head">③ 定零点与极点频率</div>
+        <div class="flow-body">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" style="font-size:16px; margin:2px 0;">
+            <msub><mi>ω</mi><mi>z</mi></msub><mo>=</mo><mfrac><msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub><msqrt><mi>b</mi></msqrt></mfrac>
+          </math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" style="font-size:16px; margin:2px 0;">
+            <msub><mi>ω</mi><mi>p</mi></msub><mo>=</mo><msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub><msqrt><mi>b</mi></msqrt>
+          </math>
+        </div>
+      </div>
+
+      <div class="flow-arrow">→</div>
+
+      <div class="flow-step s4">
+        <div class="flow-head">④ 依次算 C₂ → C₁ → R₁</div>
+        <div class="flow-body">
+          先算 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>C</mi><mn>2</mn></msub></math>（代入 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>1</mn><mo>/</mo><msqrt><mi>b</mi></msqrt></math>），<br>
+          再求 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>C</mi><mn>1</mn></msub><mo>=</mo><mo>(</mo><mi>b</mi><mo>−</mo><mn>1</mn><mo>)</mo><msub><mi>C</mi><mn>2</mn></msub></math>，<br>
+          最后求 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>R</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo>(</mo><msub><mi>C</mi><mn>1</mn></msub><msub><mi>ω</mi><mi>z</mi></msub><mo>)</mo></math>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下半部分：左速查表 + 右避坑提示 -->
+    <div class="mod4-bottom">
+      <div>
+        <table class="lookup">
+          <thead>
+            <tr>
+              <th>电容比 C₁ / C₂</th>
+              <th>极零点比 b = ω<sub>p</sub>/ω<sub>z</sub></th>
+              <th>最大相位裕度 φ<sub>PM</sub></th>
+              <th>设计取向</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>8</td>
+              <td>9</td>
+              <td>53.1°</td>
+              <td>略偏紧凑，纹波抑制更强</td>
+            </tr>
+            <tr class="rec">
+              <td>9 <span class="rec-pill">推荐</span></td>
+              <td>10</td>
+              <td>54.9° ≈ 55°</td>
+              <td>响应速度与阻尼最优平衡</td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td>11</td>
+              <td>56.4°</td>
+              <td>裕度充足，常规稳健取值</td>
+            </tr>
+            <tr>
+              <td>13</td>
+              <td>14</td>
+              <td>60.0°</td>
+              <td>高阻尼低过冲，C₁ 面积较大</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tips-box">
+        <div class="tips-title">⚠ 工程设计避坑提示</div>
+        <div class="tip-item">
+          <strong>1. 带宽与参考频率约束：</strong>通常要求 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub><mo>≤</mo><mfrac><mn>1</mn><mn>10</mn></mfrac><msub><mi>f</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></math>（加德纳稳定性极限），避免离散采样效应破坏连续时间 s 域模型并恶化参考杂散。
+        </div>
+        <div class="tip-item">
+          <strong>2. 单位必须统一（高频易错）：</strong>公式中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><msub><mi>I</mi><mi>p</mi></msub><mrow><mn>2</mn><mi>π</mi></mrow></mfrac></math> 单位为 A/rad，因此 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>K</mi><mrow><mi>V</mi><mi>C</mi><mi>O</mi></mrow></msub></math> 须用 <strong>rad/(s·V)</strong>（即 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>2</mn><mi>π</mi><msub><mi>K</mi><mrow><mi>V</mi><mi>C</mi><mi>O</mi><mo>,</mo><mtext>Hz/V</mtext></mrow></msub></math>），<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mrow><mi>G</mi><mi>B</mi><mi>W</mi></mrow></msub></math> 用 <strong>rad/s</strong>。若直接代入 Hz/V 的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>K</mi><mrow><mi>V</mi><mi>C</mi><mi>O</mi></mrow></msub></math>，则分母上的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>2</mn><mi>π</mi></math> 恰好与之约掉。
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
