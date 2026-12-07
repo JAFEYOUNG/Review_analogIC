@@ -5,4 +5,4 @@
 - [Ch.3 SF的改进型SSF的分析](https://jafeyoung.github.io/Review_analogIC/ssf_analysis.html)
 
 ### PLL学习笔记
-- [三阶电荷泵PLL分析](https://jafeyoung.github.io/Review_analogIC/Pll_loop.html)
+- [三阶电荷泵PLL分析](https://jafeyoung.github.io/Review_analogIC/PLL_loop.html)
